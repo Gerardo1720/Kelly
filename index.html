@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Te amo, Kelly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7EAF0;
+    --surface: #FFF6FA;
+    --ink: #3A1030;
+    --muted: #7A5670;
+    --rose: #C4245C;
+    --rose-soft: #F0C3D5;
+    --on-rose: #FFFFFF;
+    --line: #E4C6D5;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1D0A1B;
+      --surface: #2A1027;
+      --ink: #F8E4EE;
+      --muted: #C39AB4;
+      --rose: #FF7FA8;
+      --rose-soft: #4A1A3E;
+      --on-rose: #2A0A1F;
+      --line: #4B2444;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1D0A1B;
+    --surface: #2A1027;
+    --ink: #F8E4EE;
+    --muted: #C39AB4;
+    --rose: #FF7FA8;
+    --rose-soft: #4A1A3E;
+    --on-rose: #2A0A1F;
+    --line: #4B2444;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    position: relative;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-optical-sizing: auto;
+    font-size: 1.125rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  #petalos {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  main { position: relative; z-index: 1; }
+  .wrap { width: min(720px, calc(100% - 2.5rem)); margin-inline: auto; }
+  section.bloque { padding-block: clamp(4rem, 11vw, 7.5rem); }
+
+  h1, h2 { font-weight: 300; line-height: 1.1; margin: 0; letter-spacing: -0.015em; }
+  h2 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 400; margin-bottom: 1.2rem; }
+  p { margin: 0 0 1.1rem; max-width: 62ch; }
+  .muted { color: var(--muted); }
+  .hand { font-family: var(--hand); font-weight: 500; }
+
+  :focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; border-radius: 6px; }
+
+  /* Portada */
+  .portada {
+    min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-block: 5rem 3rem;
+  }
+  .corazon { width: clamp(64px, 12vw, 96px); height: auto; color: var(--rose); margin-bottom: 1.6rem; transform-origin: center; animation: latido 1.7s ease-in-out infinite; }
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.14); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.09); }
+    70% { transform: scale(1); }
+  }
+  h1 { font-size: clamp(3rem, 11vw, 6.6rem); font-style: italic; margin-bottom: 1.4rem; }
+  .portada p { font-size: clamp(1.15rem, 2.6vw, 1.4rem); color: var(--muted); }
+  .bajar { margin-top: 2.5rem; font-family: var(--hand); font-size: 1.5rem; color: var(--rose); }
+
+  /* Botones */
+  .btn {
+    font: inherit; font-size: 1.05rem; cursor: pointer;
+    padding: .75em 1.7em; border-radius: 999px;
+    border: 1.5px solid var(--rose); background: var(--rose); color: var(--on-rose);
+    transition: transform .15s ease, opacity .2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn[disabled] { opacity: .55; cursor: default; transform: none; }
+  .btn.suave { background: transparent; color: var(--rose); }
+
+  /* Medidor */
+  .medidor { margin-top: 2rem; }
+  .lectura { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; min-height: 4.2rem; }
+  .porcentaje { font-size: clamp(2.6rem, 8vw, 4rem); font-weight: 300; line-height: 1; color: var(--rose); font-variant-numeric: tabular-nums; }
+  .veredicto { font-family: var(--hand); font-size: 1.6rem; color: var(--ink); }
+  .pista { position: relative; width: 88%; height: 20px; border-radius: 999px; background: var(--rose-soft); margin-bottom: 1.8rem; }
+  .relleno { height: 100%; width: 0; border-radius: 999px; background: var(--rose); }
+  .pista.excede .relleno {
+    width: 112%;
+    transition: width .6s cubic-bezier(.2, 1.4, .4, 1);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--rose) 22%, transparent);
+  }
+  .acciones { display: flex; gap: .8rem; flex-wrap: wrap; }
+
+  /* Tiempo */
+  .fecha-fila { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 1.4rem 0 2rem; }
+  .fecha-fila label { color: var(--muted); }
+  .fecha-fila input {
+    font: inherit; font-size: 1rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; padding: .55rem .75rem;
+  }
+  .dias-grande { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+  .dias-grande .n { font-size: clamp(3.4rem, 13vw, 6.5rem); font-weight: 300; color: var(--rose); line-height: 1; font-variant-numeric: tabular-nums; }
+  .dias-grande .u { font-size: 1.5rem; }
+  .reloj { display: flex; gap: 1.6rem; flex-wrap: wrap; margin-top: 1rem; color: var(--muted); }
+  .reloj b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 1.5rem; margin-right: .25rem; }
+  .vacio { color: var(--muted); font-style: italic; }
+
+  /* Razones */
+  .razones { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: 1.5rem; }
+  .razones li { position: relative; padding-left: 2rem; font-size: clamp(1.15rem, 2.6vw, 1.4rem); line-height: 1.5; max-width: 30em; }
+  .razones li::before {
+    content: ""; position: absolute; left: 0; top: .5em; width: 15px; height: 15px; background: var(--rose);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg>") center / contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg>") center / contain no-repeat;
+  }
+  .razones li:nth-child(even) { margin-left: clamp(0px, 9vw, 4.5rem); }
+  .razones li.final { font-family: var(--hand); font-size: clamp(1.9rem, 5vw, 2.6rem); color: var(--rose); line-height: 1.2; }
+  .razones li.final::before { display: none; }
+  .razones li.final { padding-left: 0; }
+
+  footer { position: relative; z-index: 1; text-align: center; padding: 3rem 1.25rem 4rem; color: var(--muted); }
+  footer .hand { font-size: 1.8rem; color: var(--rose); display: block; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .corazon { animation: none; }
+    html { scroll-behavior: auto; }
+    .pista.excede .relleno, .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="petalos" aria-hidden="true"></canvas>
+
+<main>
+  <section class="portada">
+    <div class="wrap">
+      <svg class="corazon" viewBox="0 0 24 24" role="img" aria-label="Un corazón latiendo">
+        <path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <h1>Te amo, Kelly.</h1>
+      <p>Hice esta página para decirte, con calma, todo lo que a veces no me alcanza a decir en voz alta.</p>
+      <div class="bajar">sigue bajando</div>
+    </div>
+  </section>
+
+  <section class="bloque" id="medidor">
+    <div class="wrap">
+      <h2>¿Cuánto te amo?</h2>
+      <p class="muted">Lo intenté medir. Pulsa el botón y mira qué pasó.</p>
+      <div class="medidor">
+        <div class="lectura" aria-live="polite">
+          <span class="porcentaje" id="pct">0%</span>
+          <span class="veredicto" id="veredicto"></span>
+        </div>
+        <div class="pista" id="pista"><div class="relleno" id="relleno"></div></div>
+        <div class="acciones">
+          <button class="btn" id="btn-medir" type="button">Medir mi amor</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque" id="tiempo">
+    <div class="wrap">
+      <h2>Desde que empezó todo</h2>
+      <div class="fecha-fila">
+        <label for="desde">Fecha en que empezó nuestra historia</label>
+        <input type="date" id="desde">
+      </div>
+      <div id="contador" hidden>
+        <div class="dias-grande"><span class="n" id="c-dias">0</span><span class="u" id="c-unidad">días</span></div>
+        <div class="reloj" aria-hidden="true">
+          <span><b id="c-h">0</b>horas</span>
+          <span><b id="c-m">0</b>minutos</span>
+          <span><b id="c-s">0</b>segundos</span>
+        </div>
+        <p class="muted" style="margin-top:1.2rem" id="c-nota"></p>
+      </div>
+      <p class="vacio" id="vacio">Elige la fecha y empiezo a contar cada segundo.</p>
+    </div>
+  </section>
+
+  <section class="bloque" id="razones">
+    <div class="wrap">
+      <h2>Por qué te amo</h2>
+      <ul class="razones">
+        <li>Porque tu risa es mi sonido favorito.</li>
+        <li>Porque contigo hasta lo de todos los días se siente como una aventura.</li>
+        <li>Por cómo me escuchas de verdad, sin apuro.</li>
+        <li>Porque me haces querer ser mejor sin pedírmelo.</li>
+        <li>Por esos detalles chiquitos que nadie más nota y tú sí.</li>
+        <li>Porque a tu lado el silencio no incomoda.</li>
+        <li>Por cómo me abrazas cuando el día pesó demasiado.</li>
+        <li>Porque me aceptas con mis defectos y mis manías.</li>
+        <li>Porque pensar en ti es lo mejor que me pasa a media tarde.</li>
+        <li class="final">Y porque eres tú. Solo por eso.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span class="hand">Hecho con todo mi cariño, para ti.</span>
+</footer>
+
+<script>
+(function () {
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var state = {
+    desde: store.get('amor-desde') || ''
+  };
+
+  var inDesde = document.getElementById('desde');
+  inDesde.value = state.desde;
+
+  /* ---------- Medidor ---------- */
+  var btnMedir = document.getElementById('btn-medir');
+  var pct = document.getElementById('pct');
+  var veredicto = document.getElementById('veredicto');
+  var pista = document.getElementById('pista');
+  var relleno = document.getElementById('relleno');
+  var corriendo = false;
+  var timers = [];
+
+  function limpiarTimers() { timers.forEach(clearTimeout); timers = []; }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+  function finalMedidor() {
+    pista.classList.add('excede');
+    pct.textContent = '∞';
+    veredicto.textContent = 'El medidor se quedó corto.';
+    btnMedir.disabled = false;
+    btnMedir.textContent = 'Medir otra vez';
+    btnMedir.classList.add('suave');
+    corriendo = false;
+  }
+
+  btnMedir.addEventListener('click', function () {
+    if (corriendo) return;
+    corriendo = true;
+    limpiarTimers();
+    btnMedir.disabled = true;
+    pista.classList.remove('excede');
+    relleno.style.width = '0%';
+    veredicto.textContent = '';
+    pct.textContent = '0%';
+
+    if (reduce) { relleno.style.width = '100%'; finalMedidor(); return; }
+
+    var dur = 1900, ini = null;
+    function paso(ts) {
+      if (ini === null) ini = ts;
+      var t = Math.min((ts - ini) / dur, 1);
+      var e = 1 - Math.pow(1 - t, 3);
+      var v = Math.round(e * 100);
+      relleno.style.width = v + '%';
+      pct.textContent = v + '%';
+      if (t < 1) { requestAnimationFrame(paso); }
+      else {
+        veredicto.textContent = 'Cien por ciento… pero espera.';
+        later(function () { pct.textContent = '1.000%'; veredicto.textContent = 'Sigue subiendo.'; }, 900);
+        later(function () { pct.textContent = '1.000.000%'; veredicto.textContent = 'Esto no estaba previsto.'; }, 1800);
+        later(finalMedidor, 2700);
+      }
+    }
+    requestAnimationFrame(paso);
+  });
+
+  /* ---------- Contador ---------- */
+  var contador = document.getElementById('contador');
+  var vacio = document.getElementById('vacio');
+  var elDias = document.getElementById('c-dias');
+  var elUnidad = document.getElementById('c-unidad');
+  var elH = document.getElementById('c-h');
+  var elM = document.getElementById('c-m');
+  var elS = document.getElementById('c-s');
+  var elNota = document.getElementById('c-nota');
+
+  function fechaLocal(str) {
+    var p = str.split('-');
+    if (p.length !== 3) return null;
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function tick() {
+    var d = fechaLocal(state.desde);
+    if (!d) { contador.hidden = true; vacio.hidden = false; return; }
+    contador.hidden = false; vacio.hidden = true;
+    var diff = Date.now() - d.getTime();
+    var futuro = diff < 0;
+    var ms = Math.abs(diff);
+    var dias = Math.floor(ms / 86400000);
+    elDias.textContent = dias.toLocaleString('es');
+    elUnidad.textContent = dias === 1 ? 'día' : 'días';
+    elH.textContent = Math.floor(ms / 3600000) % 24;
+    elM.textContent = Math.floor(ms / 60000) % 60;
+    elS.textContent = Math.floor(ms / 1000) % 60;
+    elNota.textContent = futuro
+      ? 'Faltan para que empiece nuestra historia.'
+      : 'Y no me canso de contarlos.';
+  }
+  inDesde.addEventListener('change', function () {
+    state.desde = inDesde.value; store.set('amor-desde', state.desde); tick();
+  });
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- Pétalos ---------- */
+  if (!reduce) {
+    var canvas = document.getElementById('petalos');
+    var ctx = canvas.getContext('2d');
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var color = '#C4245C';
+    function leerColor() {
+      var c = getComputedStyle(document.documentElement).getPropertyValue('--rose').trim();
+      if (c) color = c;
+    }
+    function ajustar() {
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    var N = window.innerWidth < 600 ? 14 : 24;
+    var items = [];
+    function nuevo(arriba) {
+      return {
+        x: Math.random() * W,
+        y: arriba ? -30 : Math.random() * H,
+        s: 6 + Math.random() * 12,
+        v: 0.25 + Math.random() * 0.55,
+        ph: Math.random() * Math.PI * 2,
+        a: 0.12 + Math.random() * 0.28,
+        r: (Math.random() - 0.5) * 0.6,
+        rv: (Math.random() - 0.5) * 0.01
+      };
+    }
+    function corazon(s) {
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s * 1.1, -s * 0.3, -s * 0.55, -s * 1.1, 0, -s * 0.45);
+      ctx.bezierCurveTo(s * 0.55, -s * 1.1, s * 1.1, -s * 0.3, 0, s * 0.35);
+      ctx.closePath();
+    }
+    ajustar(); leerColor();
+    for (var i = 0; i < N; i++) items.push(nuevo(false));
+    window.addEventListener('resize', ajustar);
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', leerColor);
+    new MutationObserver(leerColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    function frame(t) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = color;
+      for (var i = 0; i < items.length; i++) {
+        var p = items[i];
+        p.y += p.v;
+        p.r += p.rv;
+        var x = p.x + Math.sin(t / 1800 + p.ph) * 22;
+        if (p.y > H + 30) items[i] = nuevo(true);
+        ctx.save();
+        ctx.translate(x, p.y);
+        ctx.rotate(p.r);
+        ctx.globalAlpha = p.a;
+        corazon(p.s);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
